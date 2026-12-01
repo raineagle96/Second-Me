@@ -8,44 +8,59 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310302f'/%3E%3Ccircle cx='11' cy='12' r='3.2' fill='%23ff6a3d'/%3E%3Ccircle cx='21' cy='10' r='2.4' fill='%23fff'/%3E%3Ccircle cx='19' cy='21' r='3.6' fill='%232a9d8f'/%3E%3Cpath d='M11 12L21 10M11 12L19 21M21 10L19 21' stroke='%23fff' stroke-width='1.2' opacity='.7'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <div class="frame">
   <div class="app">
     <aside class="side" aria-label="Điều hướng chính">
       <a class="brand" href="#home" aria-label="Second Me – về trang chủ">
-        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="currentColor" opacity=".12"/>
-          <path d="M11 12L21 10M11 12L19 21M21 10L19 21" stroke="currentColor" stroke-width="1.3" opacity=".6"/>
-          <circle cx="11" cy="12" r="3.2" fill="var(--accent)"/>
-          <circle cx="21" cy="10" r="2.4" fill="currentColor"/>
-          <circle cx="19" cy="21" r="3.6" fill="var(--teal)"/>
+        <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#6d5dfc"/></linearGradient></defs>
+          <g fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="20" cy="20" r="15"/>
+            <path d="M9 15c5 3 17 3 22 0M9 25c5-3 17-3 22 0M20 5c-6 8-6 22 0 30M20 5c6 8 6 22 0 30"/>
+          </g>
+          <circle cx="20" cy="20" r="3.2" fill="#c084fc"/>
         </svg>
         <span>Second Me</span>
       </a>
+      <form class="search js-search" role="search">
+        <svg class="ic"><use href="#i-globe"/></svg>
+        <input class="js-q" type="search" placeholder="Tìm toàn bộ…" aria-label="Tìm kiếm toàn bộ" autocomplete="off">
+        <kbd>Ctrl K</kbd>
+      </form>
       <nav class="nav">
         <a href="#home" data-route="home"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
         <a href="#inbox" data-route="inbox"><svg class="ic"><use href="#i-inbox"/></svg><span>Inbox</span><b class="badge" id="inboxBadge" hidden></b></a>
         <a href="#library" data-route="library"><svg class="ic"><use href="#i-lib"/></svg><span>Library</span></a>
         <a href="#graph" data-route="graph"><svg class="ic"><use href="#i-graph"/></svg><span>Graph</span></a>
         <a href="#ai" data-route="ai"><svg class="ic"><use href="#i-spark"/></svg><span>AI Assistant</span></a>
+        <button type="button" class="nav-btn" id="btnSettings"><svg class="ic"><use href="#i-gear"/></svg><span>Cài đặt</span></button>
       </nav>
       <div class="side-foot">
-        <button class="ghost" id="btnSettings" type="button"><svg class="ic"><use href="#i-gear"/></svg><span>Cài đặt &amp; dữ liệu</span></button>
+        <div class="me">
+          <span class="avatar" aria-hidden="true">SM</span>
+          <div><b>Không gian của tui</b><span id="meStat">0 mục tri thức</span></div>
+        </div>
+        <button class="btn outline block" id="btnCapture" type="button"><svg class="ic"><use href="#i-plus"/></svg>Thu thập nhanh</button>
       </div>
     </aside>
 
+    <section class="col" id="col" aria-label="Danh sách" hidden></section>
+
     <div class="main">
-      <header class="top">
-        <form class="search" id="globalSearch" role="search">
+      <header class="mtop">
+        <form class="search js-search" role="search">
           <svg class="ic"><use href="#i-search"/></svg>
-          <input id="globalQ" type="search" placeholder="Tìm trong bộ não… (Ctrl + K)" aria-label="Tìm kiếm toàn bộ" autocomplete="off">
+          <input class="js-q" type="search" placeholder="Tìm toàn bộ…" aria-label="Tìm kiếm toàn bộ" autocomplete="off">
         </form>
-        <button class="btn primary" id="btnCapture" type="button"><svg class="ic"><use href="#i-plus"/></svg><span>Thu thập</span></button>
+        <button class="icon-btn accent" type="button" id="btnCaptureM" aria-label="Thu thập nhanh"><svg class="ic"><use href="#i-plus"/></svg></button>
       </header>
       <main id="view" tabindex="-1"></main>
     </div>
+  </div>
   </div>
 
   <!-- Editor -->
@@ -143,6 +158,21 @@
     </div>
   </div>
 
+  <!-- Context picker -->
+  <div class="overlay" id="picker" hidden>
+    <div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="pkLbl">
+      <div class="sheet-head">
+        <h2 id="pkLbl">Chọn ngữ cảnh cho AI</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="sheet-body">
+        <input id="pkQ" type="search" placeholder="Tìm ghi chú, tài liệu…" aria-label="Tìm mục ngữ cảnh">
+        <div class="picker" id="pkList"></div>
+        <div class="row gap end"><span class="small muted" id="pkCount"></span><button class="btn primary" type="button" id="pkDone">Xong</button></div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <datalist id="collectionList"></datalist>
@@ -161,6 +191,17 @@
       <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3-3 14 0 17M12 3.5c3 3 3 14 0 17"/></g></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z M8 9.5h8M8 12.5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h11v12H8zM5 16V4h11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></g></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-4.9M5 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     </defs>
   </svg>

@@ -1,6 +1,6 @@
 # Second Me – Bộ não thứ hai
 
-Web app "second brain" cá nhân: thu thập, tổ chức, kết nối và khai thác tri thức. Viết bằng HTML/CSS/JavaScript thuần, **không cần build, không cần server**. Dữ liệu nằm trong trình duyệt (localStorage).
+Web app "second brain" cá nhân, giao diện tối tông tím, bố cục 3 cột: thu thập, tổ chức, kết nối và khai thác tri thức. Viết bằng HTML/CSS/JavaScript thuần, **không cần build, không cần server**. Dữ liệu nằm trong trình duyệt (localStorage).
 
 ## Các màn hình
 
@@ -8,9 +8,9 @@ Web app "second brain" cá nhân: thu thập, tổ chức, kết nối và khai 
 |---|---|
 | **Home** | Tổng quan tri thức (số liệu, cơ cấu theo loại, thẻ nổi bật), hoạt động gần đây, mục đã ghim, gợi ý từ AI (Inbox tồn đọng, ghi chú chưa liên kết, cặp ghi chú nên nối, ôn lại…) |
 | **Inbox** | Thu thập nhanh: dòng đầu là tiêu đề, `#thẻ` để gắn thẻ, dán URL để lưu liên kết, `Ctrl + Enter` để gửi. Phân loại collection, AI phân loại tự động, lưu vào Library |
-| **Library** | Toàn bộ Ghi chú / Tài liệu / Liên kết / Ý tưởng và Collections; lọc theo từ khóa (không phân biệt dấu), collection, thẻ; sắp xếp |
-| **Graph** | Bản đồ tri thức dạng mạng lực: nút là ghi chú, cạnh là liên kết `[[Tiêu đề]]` (tùy chọn nối theo thẻ chung). Kéo, phóng to, lọc, tìm và tập trung vào một nút |
-| **AI Assistant** | Hỏi đáp trên kho tri thức, câu trả lời trích dẫn ghi chú nguồn (bấm để mở). Không có API key thì chạy chế độ tìm kiếm cục bộ |
+| **Library** | Cột giữa dạng cây theo Collections hoặc Thẻ (mở rộng, thêm mới, xóa nhanh); panel chính lọc theo loại, sắp xếp, mục ghim hiển thị dạng thẻ tím |
+| **Graph** | Bản đồ tri thức kiểu Obsidian trên canvas: các nút tụ thành khối cầu, cạnh là liên kết `[[Tiêu đề]]` và thẻ. Bảng điều khiển Bộ lọc (thẻ, liên kết web, chỉ mục đã tồn tại, mồ côi, Inbox, demo 750 nút) · Nhóm màu theo truy vấn (`collection:`, `tag:`, `type:`) · Hiển thị · Lực. Kéo nút, kéo nền, cuộn/chụm để phóng to, chạm hai lần để mở |
+| **AI Assistant** | Nhiều cuộc trò chuyện; chế độ *Hỏi chung* (tự tìm ghi chú liên quan) hoặc *Theo ngữ cảnh* (tự chọn tài liệu). Câu trả lời trích dẫn nguồn, có nút trả lời lại / sao chép / lưu thành ghi chú. Không có API key thì chạy chế độ tìm kiếm cục bộ |
 
 Trình soạn thảo hỗ trợ Markdown cơ bản, liên kết `[[Tên ghi chú]]` (tự tạo ghi chú mới nếu chưa có), backlinks, tự cập nhật liên kết khi đổi tiêu đề, và "AI chưng cất ý chính".
 

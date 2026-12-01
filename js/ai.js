@@ -53,9 +53,10 @@
       return `Tổng ${items.length} mục (${Object.entries(by).map(([k, v]) => U.typeLabel(k) + ': ' + v).join(', ')}). Collections: ${Store.collections().join(', ') || 'chưa có'}. Thẻ phổ biến: ${Store.tags().slice(0, 15).map((t) => t[0]).join(', ')}. Inbox chưa xử lý: ${items.filter((i) => i.status === 'inbox').length}.`;
     },
 
-    async ask(history) {
+    async ask(history, ctxIds) {
       const q = history[history.length - 1].content;
-      const ctx = AI.context(q);
+      const pinned = (ctxIds || []).map((id) => Store.get(id)).filter(Boolean);
+      const ctx = pinned.length ? pinned : AI.context(q);
       const system = [
         'Bạn là trợ lý "Second Me" – bộ não thứ hai của người dùng. Trả lời bằng tiếng Việt, ngắn gọn, có cấu trúc (Markdown cơ bản: tiêu đề ##, gạch đầu dòng, **đậm**).',
         'Chỉ dựa vào kho tri thức bên dưới khi nói về dữ liệu của người dùng; khi bổ sung kiến thức chung thì nói rõ đó là kiến thức chung.',
@@ -64,8 +65,8 @@
         '',
         'TỔNG QUAN KHO: ' + AI.overview(),
         '',
-        'CÁC MỤC LIÊN QUAN:',
-        AI.serialize(ctx),
+        pinned.length ? 'NGỮ CẢNH NGƯỜI DÙNG ĐÃ CHỌN (ưu tiên trả lời dựa trên các mục này):' : 'CÁC MỤC LIÊN QUAN:',
+        AI.serialize(ctx, pinned.length ? 6000 : 1400),
       ].join('\n');
       const msgs = history.slice(-10).map((m) => ({ role: m.role, content: m.content }));
       const text = await AI.call(msgs, { system });
@@ -73,8 +74,14 @@
     },
 
     /* Trả lời cục bộ khi không có API key: tìm kiếm + tóm lược */
-    localAnswer(q) {
+    localAnswer(q, ctxIds) {
       const f = U.fold(q);
+      const pinned = (ctxIds || []).map((id) => Store.get(id)).filter(Boolean);
+      if (pinned.length) {
+        const hits = Store.search(q, pinned);
+        const list = (hits.length ? hits.map((h) => h.item) : pinned).slice(0, 5);
+        return { text: `Trong **${pinned.length}** mục ngữ cảnh đã chọn, phần liên quan nhất:\n` + list.map((i) => `- [[${i.title}]]: ${U.excerpt(i.body, 220)}`).join('\n') + '\n\n_Chế độ cục bộ: thêm API key trong Cài đặt để AI tổng hợp câu trả lời._', sources: list.map((i) => i.id) };
+      }
       const items = Store.items;
       if (/inbox|chua xu ly/.test(f)) {
         const ib = items.filter((i) => i.status === 'inbox');

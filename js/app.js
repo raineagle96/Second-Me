@@ -3,6 +3,7 @@
   const { $, $$, esc } = U;
   const ROUTES = ['home', 'inbox', 'library', 'graph', 'ai'];
   const viewEl = $('#view');
+  const colEl = $('#col');
   let current = null;
 
   function route() {
@@ -15,18 +16,20 @@
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     document.title = { home: 'Home', inbox: 'Inbox', library: 'Library', graph: 'Graph', ai: 'AI Assistant' }[r] + ' – Second Me';
-    render();
+    render(false);
   }
 
-  function render() {
+  function render(keepScroll = true) {
     // Giữ vị trí cuộn & focus khi dữ liệu thay đổi trên cùng màn hình
-    const y = window.scrollY;
+    const y = keepScroll ? viewEl.scrollTop : 0;
     const active = document.activeElement;
-    const activeId = active && active.id && viewEl.contains(active) ? active.id : null;
+    const activeId = active && active.id && (viewEl.contains(active) || colEl.contains(active)) ? active.id : null;
     const sel = activeId && 'selectionStart' in active ? [active.selectionStart, active.selectionEnd] : null;
     if (current === 'graph') Views.graphCleanup();
-    Views[current](viewEl);
-    window.scrollTo(0, y);
+    viewEl.classList.remove('full');
+    Views[current](viewEl, colEl);
+    viewEl.scrollTop = y;
+    $('#meStat').textContent = Store.items.length + ' mục tri thức';
     if (activeId) {
       const el = document.getElementById(activeId);
       if (el) { el.focus({ preventScroll: true }); if (sel) try { el.setSelectionRange(...sel); } catch { /* ignore */ } }
@@ -214,27 +217,31 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('[role=button][data-open]')) { e.preventDefault(); e.target.click(); return; }
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 's' && !edEl.hidden) { e.preventDefault(); saveEditor(); }
-    else if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#globalQ').focus(); $('#globalQ').select(); }
+    else if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); const q = $$('.js-q').find((x) => x.offsetParent); if (q) { q.focus(); q.select(); } }
     else if (e.key === 'Escape') {
       if (!$('#confirm').hidden) $('#cfNo').click();
       else if (!edEl.hidden) closeEditor();
       else if (!setEl.hidden) setEl.hidden = true;
+      else if (!$('#picker').hidden) $('#picker').hidden = true;
     }
   });
 
-  $('#globalSearch').onsubmit = (e) => {
+  $$('.js-search').forEach((f) => f.onsubmit = (e) => {
     e.preventDefault();
-    const q = $('#globalQ').value.trim();
-    Object.assign(Views.libState, { tab: 'all', coll: '', tag: '', q });
+    const inp = f.querySelector('.js-q');
+    const q = inp.value.trim();
+    Object.assign(Views.libState, { group: '', type: '', q });
+    $$('.js-q').forEach((x) => { x.value = q; });
     if (location.hash === '#library') render(); else location.hash = 'library';
-    $('#globalQ').blur();
-  };
-  $('#btnCapture').onclick = () => openEditor(null, { status: 'inbox', edit: true });
+    inp.blur();
+  });
+  $('#btnCapture').onclick = $('#btnCaptureM').onclick = () => openEditor(null, { status: 'inbox', edit: true });
 
   window.App = { openEditor, render };
-  Store.onChange(render);
+  Store.onChange(() => render(true));
   window.addEventListener('hashchange', route);
   route();
 })();
