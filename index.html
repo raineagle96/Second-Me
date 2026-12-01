@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Second Me – Bộ não thứ hai</title>
+  <meta name="description" content="Second Me: nơi thu thập, tổ chức và khai thác tri thức cá nhân.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310302f'/%3E%3Ccircle cx='11' cy='12' r='3.2' fill='%23ff6a3d'/%3E%3Ccircle cx='21' cy='10' r='2.4' fill='%23fff'/%3E%3Ccircle cx='19' cy='21' r='3.6' fill='%232a9d8f'/%3E%3Cpath d='M11 12L21 10M11 12L19 21M21 10L19 21' stroke='%23fff' stroke-width='1.2' opacity='.7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="side" aria-label="Điều hướng chính">
+      <a class="brand" href="#home" aria-label="Second Me – về trang chủ">
+        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="currentColor" opacity=".12"/>
+          <path d="M11 12L21 10M11 12L19 21M21 10L19 21" stroke="currentColor" stroke-width="1.3" opacity=".6"/>
+          <circle cx="11" cy="12" r="3.2" fill="var(--accent)"/>
+          <circle cx="21" cy="10" r="2.4" fill="currentColor"/>
+          <circle cx="19" cy="21" r="3.6" fill="var(--teal)"/>
+        </svg>
+        <span>Second Me</span>
+      </a>
+      <nav class="nav">
+        <a href="#home" data-route="home"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
+        <a href="#inbox" data-route="inbox"><svg class="ic"><use href="#i-inbox"/></svg><span>Inbox</span><b class="badge" id="inboxBadge" hidden></b></a>
+        <a href="#library" data-route="library"><svg class="ic"><use href="#i-lib"/></svg><span>Library</span></a>
+        <a href="#graph" data-route="graph"><svg class="ic"><use href="#i-graph"/></svg><span>Graph</span></a>
+        <a href="#ai" data-route="ai"><svg class="ic"><use href="#i-spark"/></svg><span>AI Assistant</span></a>
+      </nav>
+      <div class="side-foot">
+        <button class="ghost" id="btnSettings" type="button"><svg class="ic"><use href="#i-gear"/></svg><span>Cài đặt &amp; dữ liệu</span></button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="top">
+        <form class="search" id="globalSearch" role="search">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="globalQ" type="search" placeholder="Tìm trong bộ não… (Ctrl + K)" aria-label="Tìm kiếm toàn bộ" autocomplete="off">
+        </form>
+        <button class="btn primary" id="btnCapture" type="button"><svg class="ic"><use href="#i-plus"/></svg><span>Thu thập</span></button>
+      </header>
+      <main id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Editor -->
+  <div class="overlay" id="editor" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edTitleLbl">
+      <div class="sheet-head">
+        <h2 id="edTitleLbl">Chỉnh sửa</h2>
+        <div class="row gap">
+          <button class="btn subtle" type="button" id="edPreviewToggle">Xem trước</button>
+          <button class="icon-btn" type="button" data-close aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+      <form id="edForm" class="sheet-body">
+        <input id="edTitle" class="title-input" placeholder="Tiêu đề" required>
+        <div class="fields">
+          <label>Loại
+            <select id="edType">
+              <option value="note">Ghi chú</option>
+              <option value="doc">Tài liệu</option>
+              <option value="link">Liên kết</option>
+              <option value="idea">Ý tưởng</option>
+            </select>
+          </label>
+          <label>Collection
+            <input id="edCollection" list="collectionList" placeholder="Ví dụ: Phân tích nghiệp vụ">
+          </label>
+          <label>Trạng thái
+            <select id="edStatus">
+              <option value="inbox">Inbox (chưa xử lý)</option>
+              <option value="library">Library (đã lưu)</option>
+            </select>
+          </label>
+          <label class="wide">Thẻ (cách nhau bằng dấu phẩy)
+            <input id="edTags" placeholder="ba, quy-trinh, hoc-tap">
+          </label>
+          <label class="wide" id="edUrlWrap">Đường dẫn
+            <input id="edUrl" type="url" placeholder="https://…">
+          </label>
+        </div>
+        <textarea id="edBody" placeholder="Nội dung… Gõ [[Tên ghi chú]] để liên kết sang ghi chú khác. Hỗ trợ Markdown cơ bản."></textarea>
+        <div id="edPreview" class="md" hidden></div>
+        <div class="links-box" id="edLinks"></div>
+        <div class="sheet-foot">
+          <button class="btn danger" type="button" id="edDelete">Xóa</button>
+          <span class="muted small" id="edMeta"></span>
+          <button class="btn primary" type="submit">Lưu <kbd>Ctrl S</kbd></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="overlay" id="settings" hidden>
+    <div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="setLbl">
+      <div class="sheet-head">
+        <h2 id="setLbl">Cài đặt &amp; dữ liệu</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="sheet-body">
+        <h3>Kết nối AI (Claude)</h3>
+        <p class="muted small">Khóa API chỉ lưu trong trình duyệt của ông (localStorage) và được gửi thẳng tới api.anthropic.com khi hỏi AI. Không có khóa, AI Assistant vẫn chạy ở chế độ tìm kiếm cục bộ.</p>
+        <label>Anthropic API key
+          <input id="setKey" type="password" placeholder="sk-ant-…" autocomplete="off">
+        </label>
+        <label>Model
+          <input id="setModel" placeholder="claude-sonnet-5-5">
+        </label>
+        <div class="row gap wrap">
+          <button class="btn primary" type="button" id="setSave">Lưu cài đặt</button>
+          <button class="btn subtle" type="button" id="setTest">Kiểm tra kết nối</button>
+          <span class="small" id="setStatus" role="status"></span>
+        </div>
+        <h3>Dữ liệu</h3>
+        <p class="muted small">Toàn bộ tri thức được lưu cục bộ trên trình duyệt này. Hãy xuất file JSON định kỳ để sao lưu hoặc chuyển sang máy khác.</p>
+        <div class="row gap wrap">
+          <button class="btn subtle" type="button" id="setExport">Xuất JSON</button>
+          <label class="btn subtle file-btn">Nhập JSON<input id="setImport" type="file" accept="application/json,.json"></label>
+          <button class="btn subtle" type="button" id="setSeed">Nạp lại dữ liệu mẫu</button>
+          <button class="btn danger" type="button" id="setWipe">Xóa sạch</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm dialog -->
+  <div class="overlay" id="confirm" hidden>
+    <div class="sheet tiny" role="alertdialog" aria-modal="true" aria-labelledby="cfMsg">
+      <div class="sheet-body">
+        <p id="cfMsg"></p>
+        <div class="row gap end">
+          <button class="btn subtle" type="button" id="cfNo">Hủy</button>
+          <button class="btn danger" type="button" id="cfYes">Đồng ý</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <datalist id="collectionList"></datalist>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l1 3h6l1-3h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-lib" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15.5-3.5 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-graph" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2"/><circle cx="16" cy="18" r="3"/><circle cx="5" cy="18" r="1.8"/><path d="M8.4 7.2l7.6-1M7.6 9l6.6 7M17.8 8l-1.2 7M6.7 16.5l.2-7"/></g></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></g></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <script src="js/util.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
